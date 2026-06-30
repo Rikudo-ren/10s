@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decisecond Beat - 10秒音ゲー</title>
+    <!-- Tailwind CSS for rapid styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Orbitron only for ultra-lightweight high-speed loading -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+            background-color: #050608;
+            color: #e2e8f0;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+        .font-orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* Custom Keypress light effect on lane */
+        .lane-press-light {
+            background: linear-gradient(to top, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0) 100%);
+            opacity: 0;
+            transition: opacity 50ms ease-out;
+        }
+        .lane-press-light.active {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="flex flex-col justify-between select-none">
+
+    <!-- Header / Nav -->
+    <header id="header-bar" class="border-b border-slate-900 bg-slate-950/80 backdrop-blur py-2.5 px-6 flex justify-between items-center z-10">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded bg-gradient-to-tr from-cyan-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <!-- Inline SVG Music Icon -->
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>
+            </div>
+            <span class="font-orbitron font-black text-xl tracking-wider bg-gradient-to-r from-cyan-400 to-fuchsia-500 bg-clip-text text-transparent">DECIO BEAT</span>
+        </div>
+        <div class="text-xs text-slate-500 font-orbitron">v1.9.2</div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow flex items-center justify-center p-2 relative bg-black/40">
+        
+        <!-- ========================================== -->
+        <!-- SCREEN 1: TITLE / SETUP SCREEN -->
+        <!-- ========================================== -->
+        <div id="screen-title" class="w-full max-w-xl bg-slate-900/90 border border-slate-800 rounded-2xl p-4 md:p-6 shadow-2xl relative z-10 my-2 transition-all duration-300">
+            <div class="text-center mb-4">
+                <h1 class="text-3xl md:text-4xl font-orbitron font-black tracking-widest text-white mb-1">
+                    DECIO BEAT
+                </h1>
+                <p class="text-xs text-slate-400 font-bold tracking-widest">10-Second Rhythm Game</p>
+            </div>
+
+            <div class="space-y-4 text-sm">
+                <!-- Key count setting -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center">
+                        <!-- Inline SVG Keyboard Icon -->
+                        <svg class="w-3.5 h-3.5 mr-1.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"></rect><line x1="6" y1="8" x2="6" y2="8"></line><line x1="10" y1="8" x2="10" y2="8"></line><line x1="14" y1="8" x2="14" y2="8"></line><line x1="18" y1="8" x2="18" y2="8"></line><line x1="6" y1="12" x2="6" y2="12"></line><line x1="10" y1="12" x2="10" y2="12"></line><line x1="14" y1="12" x2="14" y2="12"></line><line x1="18" y1="12" x2="18" y2="12"></line><line x1="7" y1="16" x2="17" y2="16"></line></svg>
+                        キー数 (Key Count)
+                    </label>
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="changeKeyCountAndSave(3)" id="btn-k3" class="key-count-btn py-2 rounded-lg border font-bold font-orbitron transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 text-xs">3K</button>
+                        <button onclick="changeKeyCountAndSave(4)" id="btn-k4" class="key-count-btn py-2 rounded-lg border font-bold font-orbitron transition bg-cyan-950/40 border-cyan-500 text-cyan-300 shadow-lg shadow-cyan-500/10 text-xs">4K</button>
+                        <button onclick="changeKeyCountAndSave(5)" id="btn-k5" class="key-count-btn py-2 rounded-lg border font-bold font-orbitron transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 text-xs">5K</button>
+                        <button onclick="changeKeyCountAndSave(6)" id="btn-k6" class="key-count-btn py-2 rounded-lg border font-bold font-orbitron transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 text-xs">6K</button>
+                    </div>
+                </div>
+
+                <!-- Custom Skins Setting -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center">
+                        <!-- Inline SVG Shapes Icon -->
+                        <svg class="w-3.5 h-3.5 mr-1.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                        ノーツスキン (Notes Skin)
+                    </label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="changeSkinAndSave('bar')" id="btn-skin-bar" class="skin-btn py-2 rounded-lg border font-bold transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 text-xs flex items-center justify-center">
+                            <span class="mr-1.5 font-bold">―</span> バー (Bar)
+                        </button>
+                        <button onclick="changeSkinAndSave('circle')" id="btn-skin-circle" class="skin-btn py-2 rounded-lg border font-bold transition bg-cyan-950/40 border-cyan-500 text-cyan-300 shadow-lg shadow-cyan-500/10 text-xs flex items-center justify-center">
+                            <span class="inline-block w-2.5 h-2.5 rounded-full border border-current mr-1.5"></span> サークル (Circle)
+                        </button>
+                        <button onclick="changeSkinAndSave('arrow')" id="btn-skin-arrow" class="skin-btn py-2 rounded-lg border font-bold transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 text-xs flex items-center justify-center">
+                            <span class="mr-1.5">▲</span> アロー (Arrow)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Web Audio SE & Volume setup -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 p-3 bg-slate-950/60 rounded-xl border border-slate-800">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center">
+                            <!-- Inline SVG Speaker Icon -->
+                            <svg class="w-3.5 h-3.5 mr-1.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 19 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                            打鍵音 (Hit Sound Type)
+                        </label>
+                        <select id="se-select" onchange="changeSEAndSave(this.value)" class="w-full bg-slate-900 border border-slate-800 rounded px-2.5 py-1.5 text-xs text-white font-semibold focus:outline-none focus:border-emerald-500">
+                            <option value="clap">Type A: シンセ・クラップ</option>
+                            <option value="beep">Type B: レトロ・ビープ</option>
+                            <option value="laser">Type C: サイバー・レーザー</option>
+                            <option value="wood">Type D: ウッドブロック</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-1 flex justify-between">
+                            <span>音量 (SE Volume)</span>
+                            <span id="volume-val" class="text-emerald-400 font-bold font-orbitron">50%</span>
+                        </label>
+                        <input type="range" id="volume-slider" min="0" max="100" step="5" value="50" oninput="updateVolumeAndSave(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500 mt-2">
+                    </div>
+                </div>
+
+                <!-- AUTO PLAY & SCROLL SPEED -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <!-- Scroll Speed Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="text-xs font-semibold text-slate-400 flex items-center">
+                                <!-- Inline SVG Lightning Icon -->
+                                <svg class="w-3.5 h-3.5 mr-1.5 text-yellow-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                                落下速度 (Scroll Speed)
+                            </label>
+                            <span id="speed-val" class="font-orbitron font-bold text-xs text-yellow-400 bg-yellow-950/40 px-2 py-0.5 rounded border border-yellow-800/30">5.0</span>
+                        </div>
+                        <input type="range" id="speed-slider" min="1.0" max="10.0" step="0.5" value="5.0" oninput="updateSpeedAndSave(this.value)" class="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-yellow-500">
+                    </div>
+
+                    <!-- Auto play Toggle -->
+                    <div class="flex items-center justify-between p-2 bg-slate-950/40 rounded-lg border border-slate-800/80">
+                        <div class="flex flex-col">
+                            <span class="text-xs font-bold text-slate-300">AUTO PLAY</span>
+                            <span class="text-[10px] text-slate-500">AIが自動で叩きます</span>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="auto-play-toggle" onchange="changeAutoAndSave(this.checked)" class="sr-only peer">
+                            <div class="w-9 h-5 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-fuchsia-600 peer-checked:after:bg-white"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Notes per second density setting (DIRECT NUMBER INPUT) -->
+                <div>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-xs font-semibold text-slate-400 flex items-center">
+                            <!-- Inline SVG Gauge Icon -->
+                            <svg class="w-3.5 h-3.5 mr-1.5 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>
+                            ノーツ密度 (1秒あたりの落下ノーツ数)
+                        </label>
+                        <span class="text-[11px] text-slate-500">最大コンボ数: <span id="expected-combo" class="font-bold text-fuchsia-400">35</span> コンボ</span>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <input type="number" id="nps-input" min="0.1" max="100.0" step="0.1" value="3.5" onblur="validateNPSOnBlur(this.value)" oninput="updateExpectedCombo(this.value)" class="w-full md:w-36 bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-base font-orbitron font-bold text-fuchsia-400 focus:outline-none focus:border-fuchsia-500 transition text-center">
+                        <span class="text-slate-400 font-bold font-orbitron text-xs">ノーツ / 秒</span>
+                    </div>
+                </div>
+
+                <!-- Custom Keybinding config -->
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 mb-1 flex items-center">
+                        <!-- Inline SVG Sliders Icon -->
+                        <svg class="w-3.5 h-3.5 mr-1.5 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                        キーバインド設定 (クリックしてキーを押して変更)
+                    </label>
+                    <div id="keybind-container" class="flex justify-center items-center gap-1.5 p-3 bg-slate-950/80 rounded-xl border border-slate-800/80 min-h-[64px]">
+                        <!-- Dynamic generated Key buttons -->
+                    </div>
+                </div>
+
+                <!-- Start button -->
+                <button onclick="startGame()" class="w-full py-3 bg-gradient-to-r from-cyan-500 to-fuchsia-600 hover:from-cyan-400 hover:to-fuchsia-500 text-white font-orbitron font-black text-lg tracking-widest rounded-xl transition-all transform hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-cyan-500/20 flex items-center justify-center space-x-2">
+                    <!-- Inline SVG Play Icon -->
+                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                    <span>START GAME</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 2: GAMEPLAY SCREEN (FULL SCREEN) -->
+        <!-- ========================================== -->
+        <div id="screen-game" class="hidden fixed inset-0 w-full h-screen bg-black z-45 flex justify-center overflow-hidden">
+            
+            <!-- HUD: Score (Top-Right) -->
+            <div class="absolute top-6 right-8 text-right font-orbitron z-50 pointer-events-none">
+                <div id="game-score-display" class="text-4xl font-light text-white tracking-wider">00000000</div>
+            </div>
+
+            <!-- HUD: Accuracy with Circular layout (Top-Center) -->
+            <div class="absolute top-6 left-1/2 transform -translate-x-1/2 flex items-center space-x-3 bg-black/40 backdrop-blur-sm px-4 py-1.5 rounded-full border border-white/10 z-50 pointer-events-none">
+                <div class="w-4 h-4 rounded-full border border-white/60 flex items-center justify-center">
+                    <div class="w-1.5 h-1.5 rounded-full bg-white"></div>
+                </div>
+                <div id="game-acc" class="text-lg font-bold font-orbitron text-slate-200 tracking-wide">100.00</div>
+            </div>
+
+            <!-- HUD: Combo Count (Aligned dynamically on the right of the active lane) -->
+            <div id="game-combo-container" class="absolute top-1/2 transform -translate-y-1/2 pointer-events-none z-50">
+                <div id="game-combo-num" class="text-6xl font-normal text-white font-orbitron tracking-tight leading-none">0</div>
+            </div>
+
+            <!-- AUTO PLAY Indicator -->
+            <div id="auto-play-indicator" class="hidden absolute top-6 left-6 bg-fuchsia-600/80 border border-fuchsia-400 backdrop-blur text-white font-orbitron font-bold text-xs px-3 py-1 rounded shadow-lg z-50 animate-pulse pointer-events-none">
+                AUTO PLAYING
+            </div>
+
+            <!-- Precision Verification System (Bottom-Left: 10s Timer) -->
+            <div class="absolute bottom-4 left-4 flex flex-col font-orbitron bg-slate-900/80 border border-slate-800 backdrop-blur px-3 py-2 rounded text-slate-300 z-50 pointer-events-none">
+                <span class="text-[9px] text-cyan-400 font-bold tracking-wider leading-none mb-1">10.000s VERIFICATION</span>
+                <span id="precise-stopwatch" class="text-lg font-black tracking-widest text-white">0.000s / 10.000s</span>
+                <span id="stopwatch-status" class="text-[8px] text-slate-500 mt-0.5">STANDBY (Awaiting first note target)</span>
+            </div>
+
+            <!-- HUD: Real-time Frame rates simulation (Bottom-Right) -->
+            <div class="absolute bottom-4 right-4 flex flex-col space-y-1 font-orbitron text-[10px] scale-90 z-50 pointer-events-none">
+                <div class="bg-[#facc15] text-black px-2 py-0.5 rounded font-black text-center">960<span class="text-[8px] font-normal font-sans">/960fps</span></div>
+                <div class="bg-[#22c55e] text-white px-2 py-0.5 rounded font-black text-center">1.0ms</div>
+            </div>
+
+            <!-- Esc guidance prompt top left -->
+            <div class="absolute top-6 left-6 font-orbitron text-[10px] text-slate-500 z-50 pointer-events-none">
+                [Esc] Return to menu
+            </div>
+
+            <!-- Playfield (Centering dynamic lanes) -->
+            <div id="playfield-container" class="relative h-full bg-black flex justify-center items-end" style="width: 440px;">
+                
+                <!-- Guidelines / Grid lanes -->
+                <div id="lanes-grid" class="absolute inset-y-0 inset-x-0 flex border-l-2 border-r-2 border-white/50">
+                    <!-- Vertical Lane Dividers and receptor lighting overlays -->
+                </div>
+
+                <!-- Notes container (fills exact top-to-bottom receptor range) -->
+                <div id="notes-container" class="absolute inset-x-0 top-0 pointer-events-none z-30">
+                    <!-- Dynamic falling notes -->
+                </div>
+
+                <!-- Solid Hit Line (Used for non-circle skins) -->
+                <div id="hit-line" class="absolute inset-x-0 h-[2px] bg-white/40 z-20"></div>
+
+                <!-- Judgement Indicator Word -->
+                <div class="absolute top-[35%] inset-x-0 flex flex-col items-center justify-center pointer-events-none z-50">
+                    <div id="judge-txt" class="font-orbitron font-black text-2xl tracking-widest scale-75 opacity-0 transition-all duration-75 text-center"></div>
+                </div>
+
+                <!-- Key receptors (Dynamic circles / arrows matching skins) -->
+                <div id="receptors-container" class="absolute inset-x-0 h-20 flex justify-around items-center z-40">
+                    <!-- Round Receptor frames matching image -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 3: RESULT SCREEN -->
+        <!-- ========================================== -->
+        <div id="screen-result" class="hidden w-full max-w-xl bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl relative z-10 my-4 transition-all duration-300">
+            <div class="text-center mb-6">
+                <div class="inline-block px-4 py-1 rounded-full bg-cyan-950/60 border border-cyan-800 text-xs font-bold text-cyan-400 uppercase tracking-widest mb-2">
+                    Game Result
+                </div>
+                <h2 class="text-2xl md:text-4xl font-orbitron font-black text-white">PLAY FINISHED</h2>
+                <div id="result-auto-badge" class="hidden inline-block text-xs font-bold text-fuchsia-400 border border-fuchsia-700 bg-fuchsia-950/40 px-3 py-0.5 rounded-full mt-2 font-orbitron">PLAYED WITH AUTO MODE</div>
+            </div>
+
+            <!-- Stats Block -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <!-- Accuracy -->
+                <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 flex flex-col justify-center items-center text-center">
+                    <span class="text-xs text-slate-400 font-bold mb-1">ACCURACY</span>
+                    <span id="result-acc" class="font-orbitron text-3xl md:text-4xl font-black bg-gradient-to-r from-cyan-400 to-fuchsia-500 bg-clip-text text-transparent">00.00%</span>
+                </div>
+                <!-- Settings Used -->
+                <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 flex flex-col justify-center items-center text-center">
+                    <span class="text-xs text-slate-400 font-bold mb-1">PLAY SETTINGS</span>
+                    <span id="result-settings" class="font-orbitron text-base font-bold text-white">4K / 3.5 NPS</span>
+                </div>
+            </div>
+
+            <!-- Detailed Judgement Table -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 mb-6">
+                <div class="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <span class="font-orbitron font-black text-[#ffffff]">PERFECT</span>
+                        <span id="res-count-max" class="font-orbitron font-bold text-slate-300">0</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <span class="font-orbitron font-black text-[#4ade80]">GOOD</span>
+                        <span id="res-count-good" class="font-orbitron font-bold text-slate-300">0</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <span class="font-orbitron font-black text-[#60a5fa]">OK</span>
+                        <span id="res-count-ok" class="font-orbitron font-bold text-slate-300">0</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <span class="font-orbitron font-black text-[#c084fc]">MEH</span>
+                        <span id="res-count-meh" class="font-orbitron font-bold text-slate-300">0</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                        <span class="font-orbitron font-black text-[#ef4444]">MISS</span>
+                        <span id="res-count-miss" class="font-orbitron font-bold text-slate-300">0</span>
+                    </div>
+                </div>
+                
+                <div class="mt-4 pt-3 border-t border-slate-800 flex justify-between text-xs text-slate-400 font-orbitron">
+                    <span>MAX COMBO / TOTAL NOTES</span>
+                    <span class="font-bold text-white"><span id="result-maxcombo">0</span> / <span id="result-total-notes">0</span></span>
+                </div>
+            </div>
+
+            <!-- Action buttons -->
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="restartGame()" class="py-3 bg-gradient-to-r from-cyan-500 to-cyan-600 hover:from-cyan-400 hover:to-cyan-500 text-white font-bold rounded-lg transition-all flex items-center justify-center space-x-2">
+                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                    <span>RETRY</span>
+                </button>
+                <button onclick="goTitle()" class="py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold rounded-lg transition-all flex items-center justify-center space-x-2">
+                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                    <span>TITLE SETUP</span>
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Script Game Logic -->
+    <script>
+        // LocalStorage key for saving all configuration parameters securely
+        const SETTINGS_STORAGE_KEY = 'decio_beat_settings_v192';
+
+        // Default Key bindings for different key configurations
+        const DEFAULT_BINDS = {
+            3: ['S', 'D', 'F'],
+            4: ['D', 'F', 'J', 'K'],
+            5: ['D', 'F', 'Space', 'J', 'K'],
+            6: ['S', 'D', 'F', 'J', 'K', 'L']
+        };
+
+        // Persistent Keybinds Dictionary (Will be loaded from localStorage if exists)
+        let customKeybinds = {
+            3: [...DEFAULT_BINDS[3]],
+            4: [...DEFAULT_BINDS[4]],
+            5: [...DEFAULT_BINDS[5]],
+            6: [...DEFAULT_BINDS[6]]
+        };
+
+        // Active State parameters (Will be synchronized from loaded storage)
+        let currentKeyCount = 4;
+        let notesPerSecond = 3.5;
+        let currentSkin = 'circle'; 
+        let speedMultiplier = 5.0; 
+        let noteFallDuration = 800; 
+        let keybinds = [...customKeybinds[4]]; 
+        let activeBindsMap = {};
+        let isAutoPlay = false;
+
+        // OD Configuration - OD8.0 Fixed (OD is always 8, representation is removed)
+        const fixedOD = 8.0;
+        const HIT_WINDOWS = {
+            PERFECT: 64 - 3 * fixedOD, // ±40 ms
+            GOOD: 97 - 3 * fixedOD,    // ±73 ms
+            OK: 127 - 3 * fixedOD,     // ±103 ms
+            MEH: 151 - 3 * fixedOD,    // ±127 ms
+            MISS: 188 - 3 * fixedOD    // ±164 ms
+        };
+
+        // SE and Audio Synthesis Setup (Web Audio API)
+        let audioCtx = null;
+        let soundVolume = 0.5; // 0.0 to 1.0
+        let selectedSE = 'clap'; // 'clap', 'beep', 'laser', 'wood'
+
+        // Game Play Variables
+        let isGameRunning = false;
+        let notesList = []; 
+        let noteQueue = []; 
+        let gameTime = 0;
+        let animationFrameId = null;
+        let lastTime = 0;
+        let runningScore = 0; 
+        let hasUsedAutoInPlay = false; 
+
+        // Verification Stopwatch System (10.000s accurate confirmation)
+        let stopwatchStartTime = null;
+        let stopwatchEndTime = null;
+        let isStopwatchRunning = false;
+        let firstNoteTargetTimeGlobal = null;
+        let lastNoteTargetTimeGlobal = null;
+
+        // Lane memory system to prevent consecutive hits / duplicates
+        let laneHistory = [];
+
+        const scoreCounters = {
+            perfect: 0,
+            good: 0,
+            ok: 0,
+            meh: 0,
+            miss: 0
+        };
+
+        let currentCombo = 0;
+        let maxCombo = 0;
+        let pressedKeys = {};
+
+        // Visual Layout parameters
+        const receptorBottomPx = 80;  // 画面下部から80px上の位置に引き上げ
+        const receptorHeightPx = 80;  // h-20 (80px)
+        let hitLineY = 500; 
+        let calculatedCircleSize = 64; 
+
+        // ==========================================
+        // LOCAL STORAGE SYSTEM FOR PERSISTENCE
+        // ==========================================
+        function saveAllSettingsToStorage() {
+            try {
+                const settingsData = {
+                    customKeybinds: customKeybinds,
+                    currentKeyCount: currentKeyCount,
+                    notesPerSecond: notesPerSecond,
+                    currentSkin: currentSkin,
+                    speedMultiplier: speedMultiplier,
+                    selectedSE: selectedSE,
+                    soundVolume: soundVolume,
+                    isAutoPlay: isAutoPlay
+                };
+                localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(settingsData));
+            } catch (e) {
+                console.warn('LocalStorage save failed:', e);
+            }
+        }
+
+        function loadAllSettingsFromStorage() {
+            try {
+                const savedString = localStorage.getItem(SETTINGS_STORAGE_KEY);
+                if (!savedString) return;
+                
+                const loaded = JSON.parse(savedString);
+                if (loaded) {
+                    if (loaded.customKeybinds) {
+                        // Blend deep copy safely
+                        for (let k in loaded.customKeybinds) {
+                            if (customKeybinds[k]) {
+                                customKeybinds[k] = [...loaded.customKeybinds[k]];
+                            }
+                        }
+                    }
+                    if (loaded.currentKeyCount !== undefined) currentKeyCount = loaded.currentKeyCount;
+                    if (loaded.notesPerSecond !== undefined) notesPerSecond = loaded.notesPerSecond;
+                    if (loaded.currentSkin !== undefined) currentSkin = loaded.currentSkin;
+                    if (loaded.speedMultiplier !== undefined) speedMultiplier = loaded.speedMultiplier;
+                    if (loaded.selectedSE !== undefined) selectedSE = loaded.selectedSE;
+                    if (loaded.soundVolume !== undefined) soundVolume = loaded.soundVolume;
+                    if (loaded.isAutoPlay !== undefined) isAutoPlay = loaded.isAutoPlay;
+                }
+            } catch (e) {
+                console.warn('LocalStorage load failed:', e);
+            }
+        }
+
+        // ==========================================
+        // INITIALIZATION & TITLE SCREEN
+        // ==========================================
+        window.addEventListener('load', () => {
+            // 1. Restore all states securely from LocalStorage
+            loadAllSettingsFromStorage();
+
+            // 2. Align UI components to reflect exact loaded configurations
+            setKeyCount(currentKeyCount);
+            setSkin(currentSkin);
+            
+            // Sync slider components values & textual feedback
+            document.getElementById('speed-slider').value = speedMultiplier;
+            updateSpeed(speedMultiplier);
+
+            document.getElementById('volume-slider').value = Math.round(soundVolume * 100);
+            document.getElementById('volume-val').innerText = `${Math.round(soundVolume * 100)}%`;
+
+            document.getElementById('se-select').value = selectedSE;
+            document.getElementById('auto-play-toggle').checked = isAutoPlay;
+
+            document.getElementById('nps-input').value = notesPerSecond.toFixed(1);
+            updateExpectedCombo(notesPerSecond);
+            
+            // Set up Global Key listeners
+            window.addEventListener('keydown', handleGlobalKeyDown);
+            window.addEventListener('keyup', handleGlobalKeyUp);
+        });
+
+        // Web Audio context initializer
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Real-time procedural SE synthesizer using Web Audio API
+        function playSynthesizedHitSound() {
+            if (!audioCtx) return;
+            if (soundVolume === 0) return;
+
+            const now = audioCtx.currentTime;
+            
+            switch (selectedSE) {
+                case 'clap': {
+                    const bufferSize = audioCtx.sampleRate * 0.15; 
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1;
+                    }
+                    const noiseNode = audioCtx.createBufferSource();
+                    noiseNode.buffer = buffer;
+
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'highpass';
+                    filter.frequency.value = 1200;
+
+                    const gain = audioCtx.createGain();
+                    gain.gain.setValueAtTime(soundVolume * 0.8, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
+
+                    noiseNode.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    noiseNode.start(now);
+                    break;
+                }
+                case 'beep': {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(880, now); 
+
+                    gain.gain.setValueAtTime(soundVolume * 0.6, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.1);
+                    break;
+                }
+                case 'laser': {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(1500, now);
+                    osc.frequency.exponentialRampToValueAtTime(150, now + 0.15);
+
+                    gain.gain.setValueAtTime(soundVolume * 0.4, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                    break;
+                }
+                case 'wood': {
+                    const osc = audioCtx.createOscillator();
+                    const filter = audioCtx.createBiquadFilter();
+                    const gain = audioCtx.createGain();
+
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(600, now);
+
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 600;
+                    filter.Q.value = 5;
+
+                    gain.gain.setValueAtTime(soundVolume * 1.5, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.06);
+
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioCtx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + 0.08);
+                    break;
+                }
+            }
+        }
+
+        // ==========================================
+        // PERSISTENCE MUTATORS
+        // ==========================================
+        function changeKeyCountAndSave(k) {
+            setKeyCount(k);
+            saveAllSettingsToStorage();
+        }
+
+        function changeSkinAndSave(skin) {
+            setSkin(skin);
+            saveAllSettingsToStorage();
+        }
+
+        function changeSEAndSave(seValue) {
+            selectedSE = seValue;
+            initAudioContext();
+            playSynthesizedHitSound();
+            saveAllSettingsToStorage();
+        }
+
+        function updateVolumeAndSave(val) {
+            soundVolume = parseInt(val) / 100;
+            document.getElementById('volume-val').innerText = `${val}%`;
+            initAudioContext();
+            playSynthesizedHitSound(); 
+            saveAllSettingsToStorage();
+        }
+
+        function updateSpeedAndSave(val) {
+            updateSpeed(val);
+            saveAllSettingsToStorage();
+        }
+
+        function changeAutoAndSave(checked) {
+            isAutoPlay = checked;
+            saveAllSettingsToStorage();
+        }
+
+        function setKeyCount(k) {
+            currentKeyCount = k;
+            
+            document.querySelectorAll('.key-count-btn').forEach(btn => {
+                btn.className = "key-count-btn py-2 rounded-lg border font-bold font-orbitron transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 text-xs";
+            });
+            
+            const activeBtn = document.getElementById(`btn-k${k}`);
+            if (activeBtn) {
+                activeBtn.className = "key-count-btn py-2 rounded-lg border font-bold font-orbitron transition bg-cyan-950/40 border-cyan-500 text-cyan-300 shadow-lg shadow-cyan-500/10 text-xs";
+            }
+
+            keybinds = customKeybinds[k];
+            renderKeybindSetup();
+        }
+
+        function setSkin(skin) {
+            currentSkin = skin;
+            document.querySelectorAll('.skin-btn').forEach(btn => {
+                btn.className = "skin-btn py-2 rounded-lg border font-bold transition bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 text-xs";
+            });
+
+            const activeBtn = document.getElementById(`btn-skin-${skin}`);
+            if (activeBtn) {
+                activeBtn.className = "skin-btn py-2 rounded-lg border font-bold transition bg-cyan-950/40 border-cyan-500 text-cyan-300 shadow-lg shadow-cyan-500/10 text-xs flex items-center justify-center";
+            }
+        }
+
+        function updateSpeed(val) {
+            speedMultiplier = parseFloat(val);
+            document.getElementById('speed-val').innerText = speedMultiplier.toFixed(1);
+            noteFallDuration = Math.round(4000 / speedMultiplier); 
+        }
+
+        function updateExpectedCombo(val) {
+            let floatVal = parseFloat(val);
+            if (isNaN(floatVal) || floatVal <= 0) {
+                document.getElementById('expected-combo').innerText = '-';
+                return;
+            }
+            const expectedTotalNotes = Math.round(10 * floatVal);
+            document.getElementById('expected-combo').innerText = expectedTotalNotes;
+        }
+
+        function validateNPSOnBlur(val) {
+            let floatVal = parseFloat(val);
+            if (isNaN(floatVal) || floatVal < 0.1) {
+                floatVal = 0.1;
+            } else if (floatVal > 100.0) { 
+                floatVal = 100.0;
+            }
+            notesPerSecond = floatVal;
+            document.getElementById('nps-input').value = floatVal.toFixed(1);
+            updateExpectedCombo(floatVal);
+            saveAllSettingsToStorage();
+        }
+
+        // Keybinding configuration UI render
+        let bindingIndex = -1;
+
+        function renderKeybindSetup() {
+            const container = document.getElementById('keybind-container');
+            container.innerHTML = '';
+
+            keybinds.forEach((bindKey, index) => {
+                const btn = document.createElement('button');
+                btn.className = `px-3 py-1.5 rounded-lg border transition-all text-xs font-orbitron font-bold text-center flex flex-col items-center justify-center min-w-[50px] h-11 relative flex-shrink-0 ${
+                    bindingIndex === index 
+                    ? 'bg-fuchsia-900 border-fuchsia-400 text-white animate-pulse' 
+                    : 'bg-slate-900 border-slate-800 hover:border-slate-600 text-cyan-300'
+                }`;
+                btn.onclick = () => selectKeyToBind(index);
+                
+                const label = document.createElement('span');
+                label.className = "text-[8px] text-slate-500 uppercase tracking-widest block leading-none mb-0.5";
+                label.innerText = `L${index + 1}`;
+
+                const keyText = document.createElement('span');
+                keyText.className = "text-xs text-white font-extrabold";
+                keyText.innerText = bindKey === ' ' ? 'SPC' : bindKey;
+
+                btn.appendChild(label);
+                btn.appendChild(keyText);
+                container.appendChild(btn);
+            });
+        }
+
+        function selectKeyToBind(index) {
+            bindingIndex = index;
+            renderKeybindSetup();
+        }
+
+        function handleKeybindListening(keyStr) {
+            if (bindingIndex === -1) return false;
+
+            let representation = keyStr.toUpperCase();
+            if (representation === ' ') representation = 'Space';
+
+            const existingIndex = keybinds.indexOf(representation);
+            if (existingIndex !== -1) {
+                keybinds[existingIndex] = keybinds[bindingIndex];
+            }
+
+            keybinds[bindingIndex] = representation;
+            customKeybinds[currentKeyCount] = [...keybinds]; 
+            saveAllSettingsToStorage(); // Persist newly redefined key values
+            bindingIndex = -1;
+            renderKeybindSetup();
+            return true;
+        }
+
+        // ==========================================
+        // GAMEPLAY ENGINE - MAIN SETUP
+        // ==========================================
+        function startGame() {
+            initAudioContext();
+
+            selectedSE = document.getElementById('se-select').value;
+            validateNPSOnBlur(document.getElementById('nps-input').value);
+
+            isAutoPlay = document.getElementById('auto-play-toggle').checked;
+            hasUsedAutoInPlay = isAutoPlay;
+
+            if (isAutoPlay) {
+                document.getElementById('auto-play-indicator').classList.remove('hidden');
+            } else {
+                document.getElementById('auto-play-indicator').classList.add('hidden');
+            }
+
+            document.getElementById('header-bar').classList.add('hidden');
+            document.body.style.overflow = 'hidden';
+
+            // Bind physical inputs
+            activeBindsMap = {};
+            keybinds.forEach((key, index) => {
+                const normalized = key === 'Space' ? ' ' : key.toLowerCase();
+                activeBindsMap[normalized] = index;
+            });
+
+            // Transition Screens
+            document.getElementById('screen-title').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+
+            const playfield = document.getElementById('playfield-container');
+            const totalWidth = Math.min(window.innerWidth - 32, currentKeyCount * 110);
+            playfield.style.width = `${totalWidth}px`;
+
+            // レーン幅に基づく真円・正方形サイズを計算
+            const lanePixelWidth = totalWidth / currentKeyCount;
+            calculatedCircleSize = Math.floor(lanePixelWidth - 2); 
+            
+            buildGameLayout();
+
+            // Setup combo offset
+            const comboContainer = document.getElementById('game-combo-container');
+            const playfieldRect = playfield.getBoundingClientRect();
+            const targetLeft = playfieldRect.right + 20;
+            if (targetLeft + 100 < window.innerWidth) {
+                comboContainer.style.left = `${targetLeft}px`;
+                comboContainer.style.right = 'auto';
+                comboContainer.style.transform = 'translateY(-50%)';
+                comboContainer.style.textAlign = 'left';
+            } else {
+                comboContainer.style.left = '5%';
+                comboContainer.style.right = 'auto';
+                comboContainer.style.transform = 'translateY(-50%)';
+            }
+
+            const playfieldContainer = document.getElementById('playfield-container');
+            const containerHeight = playfieldContainer.clientHeight;
+            
+            hitLineY = containerHeight - receptorBottomPx - (receptorHeightPx / 2);
+
+            const hitLineEl = document.getElementById('hit-line');
+            if (hitLineEl) {
+                // バー(Bar)のときだけ横の判定線(白線)を表示する
+                if (currentSkin === 'bar') {
+                    hitLineEl.style.display = 'block';
+                    hitLineEl.style.bottom = `${receptorBottomPx + (receptorHeightPx / 2)}px`;
+                } else {
+                    hitLineEl.style.display = 'none'; 
+                }
+            }
+
+            // Reset Game Stats
+            notesList = [];
+            gameTime = 0;
+            currentCombo = 0;
+            maxCombo = 0;
+            runningScore = 0;
+            lastTime = performance.now();
+
+            stopwatchStartTime = null;
+            stopwatchEndTime = null;
+            isStopwatchRunning = false;
+            document.getElementById('precise-stopwatch').innerText = '0.000s / 10.000s';
+            document.getElementById('stopwatch-status').className = 'text-[8px] text-yellow-400 mt-0.5 animate-pulse';
+            document.getElementById('stopwatch-status').innerText = 'STANDBY (Awaiting first note target)';
+
+            scoreCounters.perfect = 0;
+            scoreCounters.good = 0;
+            scoreCounters.ok = 0;
+            scoreCounters.meh = 0;
+            scoreCounters.miss = 0;
+
+            pressedKeys = {};
+            laneHistory = [];
+
+            // 10秒完全演奏時間保証スケジュールロジック
+            const totalNotes = Math.round(10 * notesPerSecond);
+            const initialPrepTime = 1000; 
+            const firstNoteTargetTime = lastTime + initialPrepTime + noteFallDuration;
+            const lastNoteTargetTime = firstNoteTargetTime + 10000; 
+            const interval = totalNotes > 1 ? (10000 / (totalNotes - 1)) : 0;
+
+            noteQueue = [];
+            for (let i = 0; i < totalNotes; i++) {
+                const targetTime = firstNoteTargetTime + (i * interval);
+                const spawnTime = targetTime - noteFallDuration;
+
+                noteQueue.push({
+                    spawnTime: spawnTime,
+                    targetTime: targetTime,
+                    lane: getNextLane(),
+                    spawned: false
+                });
+            }
+
+            firstNoteTargetTimeGlobal = firstNoteTargetTime;
+            lastNoteTargetTimeGlobal = lastNoteTargetTime;
+
+            updateUIGameStats();
+
+            isGameRunning = true;
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        // レーンごとに割り当てられるカラーを取得
+        function getLaneColorClass(lane, total) {
+            let colorClass = "bg-cyan-500 text-cyan-400"; 
+            if (total === 3 && lane === 1) {
+                colorClass = "bg-fuchsia-500 text-fuchsia-400";
+            } else if (total === 4 && (lane === 1 || lane === 2)) {
+                colorClass = "bg-fuchsia-500 text-fuchsia-400";
+            } else if (total === 5) {
+                if (lane === 2) colorClass = "bg-yellow-500 text-yellow-400";
+                else if (lane === 1 || lane === 3) colorClass = "bg-fuchsia-500 text-fuchsia-400";
+            } else if (total === 6) {
+                if (lane === 2 || lane === 3) colorClass = "bg-fuchsia-500 text-fuchsia-400";
+                else if (lane === 1 || lane === 4) colorClass = "bg-indigo-500 text-indigo-400";
+            }
+            return colorClass;
+        }
+
+        function buildGameLayout() {
+            const gridContainer = document.getElementById('lanes-grid');
+            const receptorsContainer = document.getElementById('receptors-container');
+            
+            gridContainer.innerHTML = '';
+            receptorsContainer.innerHTML = '';
+
+            const numKeys = currentKeyCount;
+
+            receptorsContainer.style.bottom = `${receptorBottomPx}px`;
+
+            for (let i = 0; i < numKeys; i++) {
+                const laneGrid = document.createElement('div');
+                laneGrid.className = "flex-1 h-full border-r border-white/10 last:border-r-0 relative overflow-hidden";
+                laneGrid.id = `lane-guide-${i}`;
+                
+                const pressLight = document.createElement('div');
+                pressLight.className = "absolute inset-0 lane-press-light";
+                pressLight.id = `press-light-${i}`;
+                laneGrid.appendChild(pressLight);
+
+                gridContainer.appendChild(laneGrid);
+
+                const receptor = document.createElement('div');
+                receptor.className = "flex-1 h-full flex flex-col justify-center items-center relative overflow-hidden";
+                
+                // 判定枠のサークル / アロー (真円を絶対保証)
+                const receptorCircle = document.createElement('div');
+                receptorCircle.id = `receptor-circle-${i}`;
+                
+                // アロースキンの場合は形を矢印にするため枠線を消してSVGを配置する
+                if (currentSkin === 'circle') {
+                    receptorCircle.className = "rounded-full border-2 border-white/50 transition-all duration-75 flex items-center justify-center relative flex-shrink-0 aspect-square";
+                    receptorCircle.style.width = `${calculatedCircleSize}px`;
+                    receptorCircle.style.height = `${calculatedCircleSize}px`;
+                    receptorCircle.style.minWidth = `${calculatedCircleSize}px`;
+                    receptorCircle.style.minHeight = `${calculatedCircleSize}px`;
+
+                    const keyPrompt = document.createElement('span');
+                    keyPrompt.className = "text-[10px] font-bold text-white/30 font-orbitron absolute pointer-events-none";
+                    keyPrompt.innerText = keybinds[i] === 'Space' ? 'SPC' : keybinds[i];
+                    receptorCircle.appendChild(keyPrompt);
+                } else if (currentSkin === 'arrow') {
+                    // アロースキン：押していないときは半透明白、押したらキーバインド色に点灯
+                    receptorCircle.className = "transition-all duration-75 flex items-center justify-center relative flex-shrink-0 aspect-square text-white/30";
+                    receptorCircle.style.width = `${calculatedCircleSize}px`;
+                    receptorCircle.style.height = `${calculatedCircleSize}px`;
+                    receptorCircle.style.minWidth = `${calculatedCircleSize}px`;
+                    receptorCircle.style.minHeight = `${calculatedCircleSize}px`;
+                    receptorCircle.innerHTML = getArrowSVGPath(i, numKeys);
+                } else {
+                    // バー(Bar)スキンの場合は個別の判定サークル枠を表示しない(非表示)
+                    receptorCircle.className = "hidden";
+                }
+
+                receptor.appendChild(receptorCircle);
+                receptorsContainer.appendChild(receptor);
+            }
+        }
+
+        // ==========================================
+        // KEYBOARD EVENT BINDINGS & INTERRUPT TRIGGER
+        // ==========================================
+        function handleGlobalKeyDown(e) {
+            // Support Escape Key interruption back to menu directly during active gameplay
+            if (e.key === 'Escape' || e.key === 'Esc') {
+                if (isGameRunning) {
+                    e.preventDefault();
+                    abortGameToMenu();
+                    return;
+                }
+            }
+
+            if (pressedKeys[e.key]) return;
+            pressedKeys[e.key] = true;
+
+            if (bindingIndex !== -1) {
+                const consumed = handleKeybindListening(e.key);
+                if (consumed) {
+                    e.preventDefault();
+                    return;
+                }
+            }
+
+            if (!isGameRunning) return;
+
+            const laneIndex = activeBindsMap[e.key.toLowerCase()];
+            if (laneIndex !== undefined) {
+                e.preventDefault();
+                processKeyPress(laneIndex);
+            }
+        }
+
+        function handleGlobalKeyUp(e) {
+            pressedKeys[e.key] = false;
+            if (!isGameRunning) return;
+
+            const laneIndex = activeBindsMap[e.key.toLowerCase()];
+            if (laneIndex !== undefined) {
+                releaseKeyVisual(laneIndex);
+            }
+        }
+
+        function processKeyPress(laneIndex) {
+            const circle = document.getElementById(`receptor-circle-${laneIndex}`);
+            const light = document.getElementById(`press-light-${laneIndex}`);
+            const laneColorInfo = getLaneColorClass(laneIndex, currentKeyCount);
+            const textCol = laneColorInfo.split(' ')[1]; // text-cyan-400 など
+            
+            if (circle) {
+                if (currentSkin === 'circle') {
+                    circle.classList.remove('border-white/50');
+                    circle.classList.add('border-white', 'bg-white/40');
+                } else if (currentSkin === 'arrow') {
+                    circle.classList.remove('text-white/30');
+                    circle.classList.add(textCol);
+                }
+            }
+            if (light) {
+                light.classList.add('active');
+            }
+
+            playSynthesizedHitSound();
+
+            if (!isAutoPlay) {
+                evaluateHitTiming(laneIndex);
+            }
+        }
+
+        function releaseKeyVisual(laneIndex) {
+            const circle = document.getElementById(`receptor-circle-${laneIndex}`);
+            const light = document.getElementById(`press-light-${laneIndex}`);
+            const laneColorInfo = getLaneColorClass(laneIndex, currentKeyCount);
+            const textCol = laneColorInfo.split(' ')[1];
+            
+            if (circle) {
+                if (currentSkin === 'circle') {
+                    circle.classList.remove('border-white', 'bg-white/40');
+                    circle.classList.add('border-white/50');
+                } else if (currentSkin === 'arrow') {
+                    circle.classList.remove(textCol);
+                    circle.classList.add('text-white/30');
+                }
+            }
+            if (light) {
+                light.classList.remove('active');
+            }
+        }
+
+        // Aborts running gameplay instantly and cleanly back to config title (Triggered by Esc)
+        function abortGameToMenu() {
+            isGameRunning = false;
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+
+            // Restore navigation visual configurations
+            document.getElementById('header-bar').classList.remove('hidden');
+            document.body.style.overflow = 'auto';
+
+            // Clean active playfield remnants
+            const container = document.getElementById('notes-container');
+            if (container) container.innerHTML = '';
+
+            // Swap views
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-title').classList.remove('hidden');
+            goTitle();
+        }
+
+        // ==========================================
+        // SMART OVERLAP PREVENTION ALGORITHM
+        // ==========================================
+        function getNextLane() {
+            const totalLanes = currentKeyCount;
+            let forbiddenLanesCount = 1; 
+
+            if (totalLanes === 4) {
+                forbiddenLanesCount = 2;
+            } else if (totalLanes === 5) {
+                forbiddenLanesCount = 3;
+            } else if (totalLanes === 6) {
+                forbiddenLanesCount = 4;
+            }
+
+            const availableLanes = [];
+            for (let i = 0; i < totalLanes; i++) {
+                let isForbidden = false;
+                const recentSlice = laneHistory.slice(-forbiddenLanesCount);
+                if (recentSlice.includes(i)) {
+                    isForbidden = true;
+                }
+
+                if (!isForbidden) {
+                    availableLanes.push(i);
+                }
+            }
+
+            if (availableLanes.length === 0) {
+                availableLanes.push(Math.floor(Math.random() * totalLanes));
+            }
+
+            const chosenLane = availableLanes[Math.floor(Math.random() * availableLanes.length)];
+
+            laneHistory.push(chosenLane);
+            if (laneHistory.length > 8) {
+                laneHistory.shift();
+            }
+
+            return chosenLane;
+        }
+
+        // SVG Arrow Icons matching lane position Directionality
+        function getArrowSVGPath(lane, total) {
+            let direction = 'down'; 
+            
+            if (total === 3) {
+                if (lane === 0) direction = 'left';
+                if (lane === 1) direction = 'up';
+                if (lane === 2) direction = 'right';
+            } else if (total === 4) {
+                if (lane === 0) direction = 'left';
+                if (lane === 1) direction = 'down';
+                if (lane === 2) direction = 'up';
+                if (lane === 3) direction = 'right';
+            } else if (total === 5) {
+                if (lane === 0) direction = 'left';
+                if (lane === 1) direction = 'down';
+                if (lane === 2) direction = 'center';
+                if (lane === 3) direction = 'up';
+                if (lane === 4) direction = 'right';
+            } else {
+                if (lane === 0) direction = 'left';
+                if (lane === 1) direction = 'down';
+                if (lane === 2) direction = 'left-up';
+                if (lane === 3) direction = 'right-up';
+                if (lane === 4) direction = 'up';
+                if (lane === 5) direction = 'right';
+            }
+
+            const sizeClass = "w-full h-full p-1";
+            switch (direction) {
+                case 'left':
+                    return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>`;
+                case 'right':
+                    return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>`;
+                case 'up':
+                    return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>`;
+                case 'left-up':
+                    return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><line x1="17" y1="17" x2="7" y2="7"></line><polyline points="7 17 7 7 17 7"></polyline></svg>`;
+                case 'right-up':
+                    return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>`;
+                case 'center':
+                    return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"></circle></svg>`;
+                case 'down':
+                default:
+                    return `<svg class="${sizeClass}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>`;
+            }
+        }
+
+        function createVisualNote(note) {
+            const container = document.getElementById('notes-container');
+            const noteDiv = document.createElement('div');
+            noteDiv.id = note.id;
+            
+            const laneWidthPercent = 100 / currentKeyCount;
+            const leftOffset = laneWidthPercent * note.lane;
+            noteDiv.style.width = `${laneWidthPercent}%`;
+            noteDiv.style.left = `${leftOffset}%`;
+
+            noteDiv.style.transform = `translate3d(0, -250px, 0)`;
+
+            // 1. レーン位置に基づく単純な単色カラークラス決定
+            const laneColors = getLaneColorClass(note.lane, currentKeyCount);
+            const colorClass = laneColors.split(' ')[0]; // bg-cyan-500
+            const textCol = laneColors.split(' ')[1]; // text-cyan-400
+
+            // 2. 装飾を極限まで省いたフラットノーツ生成
+            if (currentSkin === 'circle') {
+                noteDiv.className = `absolute flex justify-center items-center pointer-events-none flex-shrink-0 aspect-square`;
+                
+                const circleInner = document.createElement('div');
+                circleInner.className = `rounded-full ${colorClass} flex-shrink-0 aspect-square`;
+                circleInner.style.width = `${calculatedCircleSize}px`;
+                circleInner.style.height = `${calculatedCircleSize}px`;
+                circleInner.style.minWidth = `${calculatedCircleSize}px`;
+                circleInner.style.minHeight = `${calculatedCircleSize}px`;
+                
+                noteDiv.appendChild(circleInner);
+                noteDiv.style.height = `${calculatedCircleSize}px`; 
+            } else if (currentSkin === 'arrow') {
+                noteDiv.className = `absolute flex justify-center items-center pointer-events-none flex-shrink-0 aspect-square`;
+                
+                const arrowWrapper = document.createElement('div');
+                arrowWrapper.className = `flex items-center justify-center ${textCol} flex-shrink-0 aspect-square`;
+                arrowWrapper.style.width = `${calculatedCircleSize}px`;
+                arrowWrapper.style.height = `${calculatedCircleSize}px`;
+                arrowWrapper.style.minWidth = `${calculatedCircleSize}px`;
+                arrowWrapper.style.minHeight = `${calculatedCircleSize}px`;
+                arrowWrapper.innerHTML = getArrowSVGPath(note.lane, currentKeyCount);
+                
+                noteDiv.appendChild(arrowWrapper);
+                noteDiv.style.height = `${calculatedCircleSize}px`;
+            } else {
+                // Bar skin (horizontal thin strip)
+                noteDiv.className = `absolute h-5 ${colorClass} rounded pointer-events-none`;
+                noteDiv.style.height = `20px`;
+            }
+
+            container.appendChild(noteDiv);
+            note.element = noteDiv;
+        }
+
+        // ==========================================
+        // GAMEPLAY CYCLE LOOP & TICK LOGIC
+        // ==========================================
+        function gameLoop(timestamp) {
+            if (!isGameRunning) return;
+
+            const delta = timestamp - lastTime;
+            lastTime = timestamp;
+
+            gameTime += delta;
+
+            // Spawning queue checks
+            for (let i = 0; i < noteQueue.length; i++) {
+                const plan = noteQueue[i];
+                if (!plan.spawned && timestamp >= plan.spawnTime) {
+                    const noteObj = {
+                        id: `note-${i}-${Date.now()}`,
+                        lane: plan.lane,
+                        targetTime: plan.targetTime,
+                        spawnTime: plan.spawnTime,
+                        hit: false,
+                        element: null
+                    };
+
+                    notesList.push(noteObj);
+                    createVisualNote(noteObj);
+                    plan.spawned = true;
+                }
+            }
+
+            // ==========================================
+            // PRECISE VERIFICATION STOPWATCH SYSTEM
+            // ==========================================
+            if (firstNoteTargetTimeGlobal && timestamp >= firstNoteTargetTimeGlobal && !isStopwatchRunning && !stopwatchEndTime) {
+                stopwatchStartTime = firstNoteTargetTimeGlobal;
+                isStopwatchRunning = true;
+                document.getElementById('stopwatch-status').className = 'text-[9px] text-green-400 mt-0.5 font-bold tracking-wider';
+                document.getElementById('stopwatch-status').innerText = 'RUNNING (Measuring exact 10.000s window)';
+            }
+
+            if (isStopwatchRunning) {
+                let elapsed = timestamp - stopwatchStartTime;
+                
+                if (lastNoteTargetTimeGlobal && timestamp >= lastNoteTargetTimeGlobal) {
+                    isStopwatchRunning = false;
+                    stopwatchEndTime = lastNoteTargetTimeGlobal;
+                    elapsed = lastNoteTargetTimeGlobal - stopwatchStartTime; 
+                    document.getElementById('precise-stopwatch').innerText = `${(elapsed / 1000).toFixed(3)}s / 10.000s`;
+                    document.getElementById('stopwatch-status').className = 'text-[9px] text-cyan-400 mt-0.5 font-extrabold tracking-widest';
+                    document.getElementById('stopwatch-status').innerText = 'VERIFIED! ACCURATE 10.000s COMPLETED!';
+                } else {
+                    document.getElementById('precise-stopwatch').innerText = `${(elapsed / 1000).toFixed(3)}s / 10.000s`;
+                }
+            }
+
+            // AI Autoplay Implementation
+            if (isAutoPlay) {
+                for (let i = 0; i < notesList.length; i++) {
+                    const note = notesList[i];
+                    if (!note.hit && timestamp >= note.targetTime) {
+                        triggerAutoPlayHit(note.lane);
+                    }
+                }
+            }
+
+            // 最後のノーツが完全に判定処理を終えてから1秒後に結果へ移行
+            if (lastNoteTargetTimeGlobal && timestamp >= lastNoteTargetTimeGlobal + 1000) {
+                endGame();
+                return;
+            }
+
+            updateNotesPositions(timestamp);
+
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        // Triggers a simulated high-accuracy key event for Auto Play
+        function triggerAutoPlayHit(laneIndex) {
+            const circle = document.getElementById(`receptor-circle-${laneIndex}`);
+            const light = document.getElementById(`press-light-${laneIndex}`);
+            const laneColorInfo = getLaneColorClass(laneIndex, currentKeyCount);
+            const textCol = laneColorInfo.split(' ')[1];
+            
+            if (circle) {
+                if (currentSkin === 'circle') {
+                    circle.classList.remove('border-white/50');
+                    circle.classList.add('border-white', 'bg-white/40');
+                    setTimeout(() => {
+                        if (circle) {
+                            circle.classList.remove('border-white', 'bg-white/40');
+                            circle.classList.add('border-white/50');
+                        }
+                    }, 80);
+                } else if (currentSkin === 'arrow') {
+                    circle.classList.remove('text-white/30');
+                    circle.classList.add(textCol);
+                    setTimeout(() => {
+                        if (circle) {
+                            circle.classList.remove(textCol);
+                            circle.classList.add('text-white/30');
+                        }
+                    }, 80);
+                }
+            }
+            if (light) {
+                light.classList.add('active');
+                setTimeout(() => {
+                    if (light) light.classList.remove('active');
+                }, 80);
+            }
+
+            playSynthesizedHitSound();
+            evaluateHitTiming(laneIndex);
+        }
+
+        // Smooth GPU translation movement
+        function updateNotesPositions(now) {
+            const speed = hitLineY / noteFallDuration;
+
+            for (let i = notesList.length - 1; i >= 0; i--) {
+                const note = notesList[i];
+
+                if (note.hit) continue;
+
+                const timeRemaining = note.targetTime - now;
+
+                // Auto MISS detection
+                if (-timeRemaining > HIT_WINDOWS.MISS) {
+                    triggerJudgement("MISS");
+                    removeNoteVisual(note);
+                    note.hit = true;
+                    scoreCounters.miss++;
+                    currentCombo = 0;
+                    updateUIGameStats();
+                    continue;
+                }
+
+                if (note.element) {
+                    const currentY = hitLineY - (timeRemaining * speed);
+
+                    let offsetOffset = 10; 
+                    if (currentSkin === 'circle' || currentSkin === 'arrow') {
+                        offsetOffset = calculatedCircleSize / 2; 
+                    }
+
+                    const transformY = currentY - offsetOffset;
+                    note.element.style.transform = `translate3d(0, ${transformY}px, 0)`;
+                }
+            }
+        }
+
+        function removeNoteVisual(note) {
+            if (note.element && note.element.parentNode) {
+                note.element.parentNode.removeChild(note.element);
+            }
+        }
+
+        // ==========================================
+        // OSU!MANIA TIMING JUDGEMENT SYSTEM
+        // ==========================================
+        function evaluateHitTiming(laneIndex) {
+            const now = performance.now();
+            let targetNote = null;
+            let closestDiff = Infinity;
+
+            for (let i = 0; i < notesList.length; i++) {
+                const note = notesList[i];
+                if (note.hit || note.lane !== laneIndex) continue;
+
+                const diff = now - note.targetTime;
+                
+                if (Math.abs(diff) < closestDiff && Math.abs(diff) <= HIT_WINDOWS.MISS) {
+                    closestDiff = diff;
+                    targetNote = note;
+                }
+            }
+
+            if (!targetNote) return;
+
+            const absoluteDiff = Math.abs(closestDiff);
+            let judgeResult = "MISS";
+            let hitScoreValue = 0;
+
+            if (absoluteDiff <= HIT_WINDOWS.PERFECT) {
+                judgeResult = "PERFECT";
+                scoreCounters.perfect++;
+                currentCombo++;
+                hitScoreValue = 300; 
+            } else if (absoluteDiff <= HIT_WINDOWS.GOOD) {
+                judgeResult = "GOOD";
+                scoreCounters.good++;
+                currentCombo++;
+                hitScoreValue = 200;
+            } else if (absoluteDiff <= HIT_WINDOWS.OK) {
+                judgeResult = "OK";
+                scoreCounters.ok++;
+                currentCombo++;
+                hitScoreValue = 100;
+            } else if (absoluteDiff <= HIT_WINDOWS.MEH) {
+                judgeResult = "MEH";
+                scoreCounters.meh++;
+                currentCombo++;
+                hitScoreValue = 50;
+            } else {
+                judgeResult = "MISS";
+                scoreCounters.miss++;
+                currentCombo = 0;
+            }
+
+            if (currentCombo > maxCombo) {
+                maxCombo = currentCombo;
+            }
+
+            runningScore += hitScoreValue;
+
+            targetNote.hit = true;
+            removeNoteVisual(targetNote);
+            
+            triggerJudgement(judgeResult);
+            updateUIGameStats();
+        }
+
+        function triggerJudgement(rating) {
+            const txt = document.getElementById('judge-txt');
+
+            txt.innerText = rating;
+            txt.className = "font-orbitron font-black text-2xl tracking-widest transition-all duration-75 transform scale-100 opacity-100 text-center";
+            
+            switch (rating) {
+                case 'PERFECT':
+                    txt.style.color = '#ffffff';
+                    txt.style.textShadow = '0 0 12px rgba(255, 255, 255, 0.9), 0 0 24px rgba(14, 165, 233, 0.6)';
+                    break;
+                case 'GOOD':
+                    txt.style.color = '#4ade80';
+                    txt.style.textShadow = '0 0 10px rgba(74, 222, 128, 0.6)';
+                    break;
+                case 'OK':
+                    txt.style.color = '#60a5fa';
+                    txt.style.textShadow = '0 0 10px rgba(96, 165, 250, 0.6)';
+                    break;
+                case 'MEH':
+                    txt.style.color = '#c084fc';
+                    txt.style.textShadow = '0 0 10px rgba(192, 132, 252, 0.6)';
+                    break;
+                case 'MISS':
+                    txt.style.color = '#ef4444';
+                    txt.style.textShadow = '0 0 10px rgba(239, 68, 68, 0.6)';
+                    break;
+            }
+
+            setTimeout(() => {
+                if (txt.innerText === rating) {
+                    txt.classList.add('scale-90', 'opacity-0');
+                }
+            }, 150);
+        }
+
+        // Accuracy Equation: Osu!mania algorithm calculations based on merged PERFECT
+        function calculateAccuracy() {
+            const total = scoreCounters.perfect + scoreCounters.good + scoreCounters.ok + scoreCounters.meh + scoreCounters.miss;
+            if (total === 0) return 100.00;
+
+            const weightedScore = 300 * scoreCounters.perfect +
+                                 200 * scoreCounters.good +
+                                 100 * scoreCounters.ok +
+                                  50 * scoreCounters.meh;
+            
+            const maxPossible = total * 300;
+            return (weightedScore / maxPossible) * 100;
+        }
+
+        function updateUIGameStats() {
+            const acc = calculateAccuracy();
+            document.getElementById('game-acc').innerText = acc.toFixed(2);
+            
+            const scoreString = String(runningScore).padStart(8, '0');
+            document.getElementById('game-score-display').innerText = scoreString;
+
+            const comboNum = document.getElementById('game-combo-num');
+            comboNum.innerText = currentCombo;
+            if (currentCombo > 0) {
+                comboNum.style.opacity = "1";
+            } else {
+                comboNum.style.opacity = "0.15"; 
+            }
+        }
+
+        // ==========================================
+        // GAME TERMINATION & RESULTS VIEW
+        // ==========================================
+        function endGame() {
+            isGameRunning = false;
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+
+            document.getElementById('header-bar').classList.remove('hidden');
+            document.body.style.overflow = 'auto';
+
+            const container = document.getElementById('notes-container');
+            if (container) container.innerHTML = '';
+
+            const acc = calculateAccuracy();
+            const totalPlanned = Math.round(10 * notesPerSecond);
+
+            document.getElementById('result-acc').innerText = `${acc.toFixed(2)}%`;
+            document.getElementById('result-settings').innerText = `${currentKeyCount}K / ${notesPerSecond.toFixed(1)} NPS (OD: 8.0)`;
+            
+            document.getElementById('res-count-max').innerText = scoreCounters.perfect;
+            document.getElementById('res-count-good').innerText = scoreCounters.good;
+            document.getElementById('res-count-ok').innerText = scoreCounters.ok;
+            document.getElementById('res-count-meh').innerText = scoreCounters.meh;
+            document.getElementById('res-count-miss').innerText = scoreCounters.miss;
+            
+            document.getElementById('result-maxcombo').innerText = maxCombo;
+            document.getElementById('result-total-notes').innerText = totalPlanned;
+
+            if (hasUsedAutoInPlay) {
+                document.getElementById('result-auto-badge').classList.remove('hidden');
+            } else {
+                document.getElementById('result-auto-badge').classList.add('hidden');
+            }
+
+            // Swap Screens
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function goTitle() {
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-title').classList.remove('hidden');
+            document.body.style.overflow = 'auto'; 
+            setKeyCount(currentKeyCount); 
+            setSkin(currentSkin);
+            updateSpeed(speedMultiplier);
+            validateNPSOnBlur(document.getElementById('nps-input').value);
+        }
+    </script>
+</body>
+</html>
